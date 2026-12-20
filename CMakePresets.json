@@ -1,0 +1,84 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 22,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "r5f-qemu",
+      "inherits": "base",
+      "displayName": "R5F0 Enclave (QEMU ZCU106 M1-M2)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HSM_BUILD_ENCLAVE": "ON",
+        "HSM_QEMU_SIM_ALLOWED": "ON"
+      }
+    },
+    {
+      "name": "r5f-zcu106-dev",
+      "inherits": "base",
+      "displayName": "R5F0 Enclave (ZCU106 Silicon Dev)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HSM_BUILD_ENCLAVE": "ON",
+        "HSM_QEMU_SIM_ALLOWED": "OFF"
+      }
+    },
+    {
+      "name": "r5f-zcu106-prod",
+      "inherits": "base",
+      "displayName": "R5F0 Enclave (ZCU106 Silicon Prod)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HSM_BUILD_ENCLAVE": "ON",
+        "HSM_QEMU_SIM_ALLOWED": "OFF",
+        "HSM_ALLOW_SOFT_PIV": "OFF"
+      }
+    },
+    {
+      "name": "a53-linux",
+      "inherits": "base",
+      "displayName": "A53 Linux Untrusted Relay",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HSM_BUILD_LINUX": "ON"
+      }
+    },
+    {
+      "name": "host-linux",
+      "inherits": "base",
+      "displayName": "Host Linux (PKCS#11, hsm-agent, luxsh, Tests)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HSM_BUILD_CLIENT": "ON",
+        "HSM_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "host-win64",
+      "inherits": "base",
+      "displayName": "Host Windows x64 (CNG KSP + PKCS#11)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HSM_BUILD_CLIENT": "ON"
+      }
+    },
+    {
+      "name": "host-fuzz",
+      "inherits": "base",
+      "displayName": "Host Fuzzing (libmetal Ring + TLS Frame Parsers)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HSM_BUILD_TESTS": "ON"
+      }
+    }
+  ]
+}

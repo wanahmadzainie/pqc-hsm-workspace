@@ -1,0 +1,96 @@
+Post-Quantum Cryptography Hardware Security Module Software Architecture - Using AMD Zynq UltraScale+ MPSoC Platform
+Scope: Aligned to Functional Requirements (REQ-01..REQ-35)
+Generated: 2026-12-16 17:18:00 +08:00
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                          HOST PC / ADMIN WORKSTATION   (Months 1-2 QEMU Host  |  Months 3-6 ZCU106 LAN  |  Trusted Ceremony Path)                         |
+|                                                                                                                                                           |
+|  +----------------------------------+  +----------------------------------+  +----------------------------------+  +-----------------------------------+  |
+|  | Standard Crypto APIs  [REQ-17]   |  | PKI / TLS / Sign Demos           |  | Remote Management & SIEM         |  | MFA & Quorum Admin   [REQ-10,12]  |  |
+|  | [M1-2] libhsm_pkcs11.so [Custom] |  | [REQ-20] OpenSSL 3.5 CA (Root &  |  | [REQ-19] luxsh CLI      [Custom] |  | [REQ-12] PIV Smart Card + PIN     |  |
+|  |   + pkcs11-provider [OSS] (v3.2) |  |   Issuing CA keys in HSM)  [OSS] |  |   Mutual Auth TLS 1.3            |  |   via PC/SC (pcsc-lite/ccid[OSS]; |  |
+|  | [M3-6] Windows CNG KSP  [Custom] |  | [REQ-21] nginx + OpenSSL 3.5     |  |   (SecP384r1MLKEM1024 [0x11ED])  |  |   PIV SecMsg / Trusted Admin PC)  |  |
+|  | [M3-6] Java JCE/SunP11  [Custom] |  |   (TLS Server Key in HSM)  [OSS] |  |   (ECDSA P-384 Peer Certs)       |  | [REQ-10] Shamir M-of-N SO Quorum  |  |
+|  |   -> Layered on libhsm_pkcs11    |  | [REQ-23] Firmware Code Signing   |  | [REQ-22] Syslog / SIEM           |  |   (Shares ONLY on SO Smart Cards) |  |
+|  |   -> hsm-agent (TLS Pool, 4K)    |  | [REQ-24] PDF Sign(pyHanko) [OSS] |  |   Collector (M3-6 TLS)   [COTS]  |  | [REQ-15] MBK Backup/Peer Restore  |  |
+|  +-----------------+----------------+  +-----------------+----------------+  +-----------------+----------------+  +-----------------+-----------------+  |
++--------------------+-------------------------------------+-------------------------------------+-------------------------------------+--------------------+
+                     |                                     |                                     |                                     |                     
+                     +--------------------------------------------------------+---------------------------------------------------------+                    
+                                                                              |  GEM3 GbE [REQ-18] (QEMU TAP -> Board RJ45 | No Ext Console/USB)             
+                                                                              v  Mutual Auth TLS 1.3 (0x11ED Hybrid + ECDSA P-384 Certs) [REQ-19]            
++===========================================================================================================================================================+
+|                         AMD ZYNQ ULTRASCALE+ MPSoC   (Months 1-2: QEMU ZCU106  |  Months 3-6: HW ZCU106  |  No Ext Console / USB)                         |
+|                                                                                                                                                           |
+|  +-----------------------------------------------------------------------------------------------------------------------------------------------------+  |
+|  |  PROCESSING SYSTEM (PS): CORTEX-A53 QUAD-CORE  |  LINUX NON-SECURE  |  UNTRUSTED NETWORK RELAY (NO AES/eFUSE/PUF/RPU/PCAP DT DRIVERS)               |  |
+|  |                                                                                                                                                     |  |
+|  |  +-------------------------------------------+   +-----------------------------------------------+   +-------------------------------------------+  |  |
+|  |  | Network Byte-Relay Endpoints              |   | Unified IPC Shared-Mem Relay  [Custom/AMD]    |   | Ext Backup & Signed Audit Proxy           |  |  |
+|  |  | - Linux GEM3 TCP/IP Stack [AMD] [REQ-18]  |   | - libmetal UIO Ring + IPI1 (No remoteproc)    |   | - Signed Audit Syslog-TLS Fwd  [REQ-22]   |  |  |
+|  |  | - Raw TLS Socket Relay (No Terminate)     |   | - Conn-ID Mux; 8-16 KiB Zero-Copy Slots       |   | - MBK-Wrapped Backup SD RPC    [REQ-15]   |  |  |
+|  |  | - Zero Keys / Zero Parsers / No PL        |   | - Opaque Ciphertext Ring Only (No Chunks)     |   | - Zero Plaintext; No Local Key Store I/O  |  |  |
+|  |  |                                           |   |                                               |   |                                           |  |  |
+|  |  +---------------------+---------------------+   +------------------------+----------------------+   +---------------------+---------------------+  |  |
+|  +------------------------+--------------------------------------------------+------------------------------------------------+------------------------+  |
+|                           |  Zero Direct Key / Crypto Access                 |  IPI1 + libmetal Shared-Mem Ring (Conn-ID)     |  Backup -> SD Card        |
+|                           +--------------------------------------------------+  (Opaque Ciphertext Frames Only)               |  Audit  -> SIEM/TLS       |
+|                                                                              v                                                                            |
+|  +-----------------------------------------------------------------------------------------------------------------------------------------------------+  |
+|  |  ISOLATION BOUNDARY: PS HARDWARE FIREWALLS  (Programmed by FSBL / PMUFW before Non-Secure A53 boots; BL31 relocated to DDR)                         |  |
+|  |  [DDR_XMPU0..5] Locks R5F 16 MiB DDR (W^X Code, Ciphertext Ring & Enc Blobs ONLY; ZERO Plaintext Keys / TLS Record Buffers): RPU0 Only              |  |
+|  |  [OCM_XMPU]     Locks 256 KB On-Chip OCM (Keys, DRBG & TLS Plaintext Buffers) to RPU0 + CSU DMA (DRK Unwrap); TF-A BL31 at ZYNQMP_ATF_MEM_BASE      |  |
+|  |  [LPD_XPPU]     Locks RPU0 Peripherals (QSPI Key-Blob Flash, Battery RTC, IPI1, TTC3, UART1): Allow RPU0 | Block A53; HPM_FPD unmapped              |  |
+|  |  [PMUFW/XilPM]  Denies APU EEMI Calls for CSU AES/Crypto, eFUSE, PUF, FPGA/PCAP Load & RPU Control/Resets; Protects BBRAM & Lockstep                |  |
+|  +---------------------------------------------------------------------------+-------------------------------------------------------------------------+  |
+|                                                                              |  TLS Ciphertext (R5F Copy-Before-Validate)                                 |
+|                                                                              v                                                                            |
+|  +-----------------------------------------------------------------------------------------------------------------------------------------------------+  |
+|  |  PROCESSING SYSTEM (PS): CORTEX-R5F0 LOCKSTEP  |  FREERTOS ENCLAVE (256 KB Lockstep TCM + 256 KB OCM Secrets | FSM: POST -> Op -> ErrLock)          |  |
+|  |                                                                                                                                                     |  |
+|  |  +-------------------------------------------+   +-----------------------------------------------+   +-------------------------------------------+  |  |
+|  |  | IPC, TLS 1.3 & Lifecycle FSM              |   | Policy, Provisioning & Quorum                 |   | Enclave Key Store & DRBG       [Custom]   |  |  |
+|  |  | - libmetal Ring (Copy-Before-Validate)    |   | - RBAC Matrix (SO / User / Auditor) [REQ-11]  |   | - TCM+OCM Vault (Secrets + TLS Plaintext) |  |  |
+|  |  | - Module FSM: Init->POST/KAT->Op->ErrLock |   | - Shamir M-of-N Quorum Engine       [REQ-10]  |   | - RPU0 QSPI Store: Epoch Counter, Salts   |  |  |
+|  |  | - Mbed TLS 3.6 + Custom Hybrid (0x11ED,   |   | - PIV/PIN Challenge-Response Auth   [REQ-12]  |   |   & Versioned Blob Hdr (KMAC KEK) [REQ-13]|  |  |
+|  |  |   ECDSA P-384 Certs, 4 KiB Frag, OCM Buf) |   | - Provision: PUF, DRK, eFUSE, ExtRNG, SO      |   | - AAD: (Part_ID || QSPI_Epoch || Handle)  |  |  |
+|  |  | - Fixed-ABI Opcode Mux + Anti-Replay [19] |   | - Quorum-Gated A/B Signed FW Update [REQ-09]  |   | - CKA_EXTRACTABLE + Zeroize    [REQ-14,16]|  |  |
+|  |  | - Audit: RTC+Seq Chain + ML-DSA-65 Ckpt   |   | - MBK Backup / Peer-Auth Restore    [REQ-15]  |   | - HSM-to-HSM Wrap: Peer-Auth ML-KEM-1024  |  |  |
+|  |  |   (TTC3 per-boot timing; Zero PIN/Keys)   |   | - Pair-Wise Consistency Test (PWCT) [REQ-01]  |   |   + KDF + AES-256-KWP (Capped)    [REQ-06]|  |  |
+|  |  +---------------------+---------------------+   +------------------------+----------------------+   +---------------------+---------------------+  |  |
+|  |                        |                                                  |                                                |                        |  |
+|  |                        +--------------------------------------------------+------------------------------------------------+                        |  |
+|  |                                                                           v                                                                         |  |
+|  |  +-----------------------------------------------------------------------------------------------------------------------------------------------+  |  |
+|  |  | CRYPTO HAL ABSTRACTION LAYER   (crypto_hal.h: Runtime Switch: M1-3 Pre-Offload SW PQC -> M4-6 FPGA ML-KEM / ML-DSA Offload)          [Custom] |  |  |
+|  |  +-----------------------+-----------------------------------------------+-----------------------------------------------+-----------------------+  |  |
+|  |                          | [Classical SW]                                | [Pre-Offload SW -> REPLACED M4-6]             | [PS/PL Hardware Drivers] |  |
+|  |                          v                                               v                                               v                          |  |
+|  |  +-----------------------------------------------+  +-----------------------------------------+  +-----------------------------------------------+  |  |
+|  |  | Classical SW: Mbed TLS 3.6 + Monocypher  [OSS]|  | Pre-Offload SW PQC: PQ Code Pkg   [OSS] |  | PS / PL Hardware Drivers          [AMD/Custom]|  |  |
+|  |  | - AES-128/192/256 GCM/CBC/CTR, 3DES   [REQ-03]|  | - [M1-3] mlkem-native (ML-KEM) [REQ-03] |  | - XilSecure / XilSKey [AMD]        [REQ-02,09]|  |  |
+|  |  | - AES-KW/KWP (SP 800-38F)             [REQ-06]|  |          -> REPLACED by FPGA IP in M4-6 |  |   (PUF Reg, eFUSE, BBRAM 256b AES DRK Only)   |  |  |
+|  |  | - RSA-OAEP/PSS/PKCS#1 (CSU opt)    [REQ-03,04]|  |          (also feeds Custom Hybrid TLS) |  | - RPU0 QSPI & Battery RTC Drivers     [Custom]|  |  |
+|  |  | - SW ECC P-256/P-384 & ECIES       [REQ-03,04]|  | - [M1-3] mldsa-native (65/87)  [REQ-04] |  | - PL MMIO + BRAM AXI-DMA [Custom]     [REQ-08]|  |  |
+|  |  | - SHA-2 (256/384/512) & HMAC          [REQ-05]|  |          -> REPLACED by FPGA IP in M4-6 |  |   (M_AXI_HPM0_LPD: PQC, RO-TRNG, ACVP Cmp)    |  |  |
+|  |  | - monocypher-ed25519 (RFC 8032)       [REQ-04]|  | - [M1-3] Keccak (SHA3 / SHAKE) [REQ-05] |  |                                               |  |  |
+|  |  +-----------------------------------------------+  +-----------------------------------------+  +-----------------------+-----------------------+  |  |
+|  +--------------------------------------------------------------------------------------------------------------------------+--------------------------+  |
+|                                                                                                                             |  M_AXI_HPM0_LPD             |
+|                                                                                                                             v  (RPU0 SMID Only -> XMPU_PL)|
+|  +------------------------------------------+  +------------------------------------------------+  +------------------------+--------------------------+  |
+|  | HARDWARE BOOT & ROOT OF TRUST   [REQ-09] |  | RPU0 ON-DIE VAULT + QSPI STORE [REQ-02,07]     |  | PL PQC, TRNG & CRYPTO ENGINE        [REQ-07,08]   |  |
+|  | - CSU Boot ROM + RSA-4096 FSBL + PMUFW   |  | - 256KB Lockstep TCM + 256KB OCM (Zero DDR)    |  | - XMPU_PL (XAPP1353): Allow RPU0 SMID | Block A53 |  |
+|  | - ML-DSA-87 Enclave Sign + A/B Rollback  |  | - Board: BBRAM/PUF 256b AES DRK (Unread)       |  | - [Must] RO-TRNG Noise + SP 800-90B RCT/APT       |  |
+|  | - PL Bitstream Auth/Enc + JTAG Disable   |  | - RPU0-Only QSPI: Enc Key Blobs, Salts,        |  | - [Must] Keccak-f[1600] + Dual-Mod NTT/INTT       |  |
+|  | - XMPU/OCM_XMPU/XPPU/PMUFW Lock Pre-A53  |  |   Monotonic Epoch & Audit Sequence Counter     |  | - [Must] ML-KEM & ML-DSA (Verify/Sign) + BRAM DMA |  |
+|  | - Out of M1-6 Scope: [REQ-25..35]        |  | - Battery RTC + CTR_DRBG (OCM) + Zeroize       |  | - [Should] AES-GCM, SHA-2 RTL (Fallback: CSU+SW)  |  |
+|  |   (Tamper Mesh, FIPS Lab, HA, Pay/IoT)   |  |   (Ext RNG Prov. | QEMU: Sim Key & QSPI)       |  | - [Optional] ECC P-256/P-384 RTL                  |  |
+|  +------------------------------------------+  +------------------------------------------------+  +---------------------------------------------------+  |
++===========================================================================================================================================================+
+                                                                              |  Encrypted Backups & Signed Audit via A53 Proxy (Zero Plaintext)             
+                                                                              v                                                                              
++-----------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                       OUTSIDE ATTACHED: SD CARD / HOST BACKUP & SIEM STORE  (No Active Key Blobs; RPU0 Owns QSPI  |  REQ-15, REQ-22)                      |
+|                  MBK-Wrapped Backup Blobs (M-of-N Shares on SO Smart Cards ONLY)   |   Hash-Chained Signed Audit Checkpoints (ML-DSA-65)                  |
++-----------------------------------------------------------------------------------------------------------------------------------------------------------+

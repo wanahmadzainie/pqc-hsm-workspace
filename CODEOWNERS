@@ -1,0 +1,17 @@
+# Code ownership & mandatory security review gates (FIPS 140-3 / IEC 62443-4-1)
+# Expand with GitHub teams (e.g. @org/crypto-reviewers, @org/fpga-team) as team grows.
+
+*                           @wanahmadzainie
+
+# Trusted Cryptographic Boundary & Contracts
+/interfaces/                @wanahmadzainie
+/boot/                      @wanahmadzainie
+/enclave/                   @wanahmadzainie
+/fpga/                      @wanahmadzainie
+
+# Supply Chain, Build & Security Evidence
+/third_party/               @wanahmadzainie
+/security/                  @wanahmadzainie
+/cmake/                     @wanahmadzainie
+/CODEOWNERS                 @wanahmadzainie
+/SECURITY.md                @wanahmadzainie

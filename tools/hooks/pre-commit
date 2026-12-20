@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Pre-commit guardrail: prevent committing key material, FPGA bitstreams, or enclave heap allocations.
+
+staged_files="$(git diff --cached --name-only --diff-filter=ACM)"
+[ -z "${staged_files}" ] && exit 0
+
+fail=0
+while IFS= read -r file; do
+    case "${file}" in
+        *.pem|*.key|*.p12|*.pfx|*.der|*.xsa|*.bit|*.wic*)
+            echo "ERROR: Forbidden binary/key artifact staged: ${file}" >&2
+            fail=1
+            ;;
+    esac
+
+    if [[ "${file}" == enclave/* && "${file}" == *.c ]]; then
+        if grep -nE '\b(malloc|calloc|realloc|free|pvPortMalloc|vPortFree)\s*\(' "${file}" >/dev/null 2>&1; then
+            echo "ERROR: Dynamic heap allocation forbidden in enclave/: ${file}" >&2
+            fail=1
+        fi
+    fi
+done <<< "${staged_files}"
+
+exit "${fail}"

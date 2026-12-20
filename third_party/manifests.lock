@@ -1,0 +1,34 @@
+# Audited Third-Party Dependencies (Supply Chain & SBOM Manifest)
+# Pin exact git commit SHAs and SHA-256 tarball digests as M1 vendoring locks.
+
+[mbedtls]
+version = "3.6-lts"
+url = "https://github.com/Mbed-TLS/mbedtls.git"
+ref = "TO_BE_PINNED"
+spdx = "Apache-2.0 OR GPL-2.0-or-later"
+patches = ["third_party/mbedtls/0001-tls13-0x11ed-hybrid.patch"]
+
+[pq-code-package.mlkem-native]
+url = "https://github.com/pq-code-package/mlkem-native.git"
+ref = "TO_BE_PINNED"
+spdx = "Apache-2.0 OR ISC OR MIT"
+phase = "M1-3 software PQC; replaced by PL FPGA IP in M4-6"
+
+[pq-code-package.mldsa-native]
+url = "https://github.com/pq-code-package/mldsa-native.git"
+ref = "TO_BE_PINNED"
+spdx = "Apache-2.0 OR ISC OR MIT"
+phase = "M1-3 software PQC; replaced by PL FPGA IP in M4-6"
+
+[monocypher]
+url = "https://github.com/LoupVaillant/Monocypher.git"
+ref = "TO_BE_PINNED"
+spdx = "0BSD OR CC0-1.0"
+scope = "Ed25519 (RFC 8032)"
+
+[pkcs11-provider]
+version = "v3.2"
+url = "https://github.com/latchset/pkcs11-provider.git"
+ref = "TO_BE_PINNED"
+spdx = "Apache-2.0"
+scope = "Host PC OpenSSL 3.5 integration"

@@ -1,0 +1,42 @@
+# Separate BSP / Yocto repository (Repo #2) and build outputs
+/zynqmp-builder-yocto/
+/artifacts/
+/build/
+/out/
+
+# CMake / Ninja / IDE artifacts
+CMakeUserPresets.json
+compile_commands.json
+.cache/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Python / Node / Vivado / Compiler temporaries
+__pycache__/
+*.pyc
+.pytest_cache/
+*.o
+*.a
+*.so
+*.elf
+*.map
+*.bin
+*.wic*
+*.xsa
+*.bit
+*.ltx
+*.jou
+*.log
+*.str
+
+# Hard guard against committing key material or certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.der
+*.csr
+*.crl

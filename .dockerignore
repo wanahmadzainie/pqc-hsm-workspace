@@ -1,0 +1,10 @@
+.git/
+/zynqmp-builder-yocto/
+/artifacts/
+/build/
+/out/
+*.xsa
+*.bit
+*.wic*
+__pycache__/
+.pytest_cache/

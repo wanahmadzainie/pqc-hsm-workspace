@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297.0mm" height="210.0mm" viewBox="0 0 297.0 210.0">
+  <rect x="0" y="0" width="297.0" height="210.0" fill="#ffffff"/>
+  <text x="148.50" y="6.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="4.94" font-weight="700" fill="#1b365d" text-anchor="middle" dominant-baseline="central">Post-Quantum Cryptography Hardware Security Module Software Architecture</text>
+  <text x="148.50" y="11.40" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.28" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">Using AMD Zynq UltraScale+ MPSoC Platform  —  Sheet 1 of 2: Host, Cortex-A53 Network Stub, Hardware Firewalls &amp; Boot RoT</text>
+  <rect x="6.00" y="15.00" width="285.00" height="58.50" rx="2.00" ry="2.00" fill="#f8fafc" stroke="#334155" stroke-width="0.50"/>
+  <text x="148.50" y="18.40" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.53" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">HOST PC / ADMIN WORKSTATION   (QEMU Host / ZCU106 LAN | Trusted Ceremony Path)</text>
+  <rect x="8.50" y="21.50" width="68.20" height="49.50" rx="1.80" ry="1.80" fill="#ffffff" stroke="#1565c0" stroke-width="0.45"/>
+  <rect x="8.75" y="21.75" width="67.70" height="6.80" rx="1.40" ry="1.40" fill="#e3f2fd" stroke="none"/>
+  <line x1="8.50" y1="28.30" x2="76.70" y2="28.30" stroke="#1565c0" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="42.60" y="25.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">Standard Crypto APIs  [REQ-17]</text>
+  <rect x="9.90" y="30.25" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="11.90" y="32.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- libhsm_pkcs11.so [Custom] +</text>
+  <text x="11.90" y="36.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  pkcs11-provider (v3.2) [OSS]</text>
+  <rect x="9.90" y="38.85" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="11.90" y="40.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Windows CNG KSP &amp; Java JCE/SunP11 -&gt;</text>
+  <text x="11.90" y="44.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  layered on libhsm_pkcs11 [Custom]</text>
+  <rect x="9.90" y="47.45" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="11.90" y="49.25" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- hsm-agent (TLS Pool, 4 KiB Max Frag) -&gt;</text>
+  <text x="11.90" y="53.55" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  libhsm_rpc [Custom]</text>
+  <rect x="79.10" y="21.50" width="68.20" height="49.50" rx="1.80" ry="1.80" fill="#ffffff" stroke="#2e7d32" stroke-width="0.45"/>
+  <rect x="79.35" y="21.75" width="67.70" height="6.80" rx="1.40" ry="1.40" fill="#e8f5e9" stroke="none"/>
+  <line x1="79.10" y1="28.30" x2="147.30" y2="28.30" stroke="#2e7d32" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="113.20" y="25.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">PKI / TLS / Sign Demos</text>
+  <rect x="80.50" y="30.25" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#2e7d32" stroke="none"/>
+  <text x="82.50" y="32.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-20] OpenSSL 3.5 CA (Root &amp; Issuing</text>
+  <text x="82.50" y="36.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  CA keys in HSM)</text>
+  <rect x="80.50" y="38.85" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#2e7d32" stroke="none"/>
+  <text x="82.50" y="40.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-21] nginx + OpenSSL 3.5 (TLS</text>
+  <text x="82.50" y="44.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  Server Key in HSM)</text>
+  <rect x="80.50" y="47.45" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="82.50" y="49.25" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-23] Firmware Code Signing (ML-DSA</text>
+  <text x="82.50" y="53.55" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  / ECDSA)</text>
+  <rect x="80.50" y="56.05" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#2e7d32" stroke="none"/>
+  <text x="82.50" y="57.85" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-24] PDF Sign (pyHanko) [OSS]</text>
+  <rect x="149.70" y="21.50" width="68.20" height="49.50" rx="1.80" ry="1.80" fill="#ffffff" stroke="#6a1b9a" stroke-width="0.45"/>
+  <rect x="149.95" y="21.75" width="67.70" height="6.80" rx="1.40" ry="1.40" fill="#f3e5f5" stroke="none"/>
+  <line x1="149.70" y1="28.30" x2="217.90" y2="28.30" stroke="#6a1b9a" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="183.80" y="25.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">Remote Management &amp; SIEM</text>
+  <rect x="151.10" y="30.25" width="1.00" height="12.00" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="153.10" y="32.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-19] luxsh CLI: TLS 1.3</text>
+  <text x="153.10" y="36.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  (SecP384r1MLKEM1024 [0x11ED] +</text>
+  <text x="153.10" y="40.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  ECDSA P-384 Certs)</text>
+  <rect x="151.10" y="43.15" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#6a1b9a" stroke="none"/>
+  <text x="153.10" y="44.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-22] Syslog / SIEM Collector</text>
+  <text x="153.10" y="49.25" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  (Syslog-over-TLS)</text>
+  <rect x="220.30" y="21.50" width="68.20" height="49.50" rx="1.80" ry="1.80" fill="#ffffff" stroke="#6a1b9a" stroke-width="0.45"/>
+  <rect x="220.55" y="21.75" width="67.70" height="6.80" rx="1.40" ry="1.40" fill="#f3e5f5" stroke="none"/>
+  <line x1="220.30" y1="28.30" x2="288.50" y2="28.30" stroke="#6a1b9a" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="254.40" y="25.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">MFA &amp; Quorum Admin  [REQ-10,12]</text>
+  <rect x="221.70" y="30.25" width="1.00" height="12.00" rx="0.30" ry="0.30" fill="#2e7d32" stroke="none"/>
+  <text x="223.70" y="32.05" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-12] PIV Smart Card + PIN via PC/SC</text>
+  <text x="223.70" y="36.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  (pcsc-lite/ccid; PIV Sec Msg or Trusted</text>
+  <text x="223.70" y="40.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  PC; no FIDO2/OTP)</text>
+  <rect x="221.70" y="43.15" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="223.70" y="44.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-10] Shamir M-of-N Quorum (Shares</text>
+  <text x="223.70" y="49.25" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  ONLY on SO Smart Cards)</text>
+  <rect x="221.70" y="51.75" width="1.00" height="7.70" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="223.70" y="53.55" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- [REQ-15] MBK-Wrapped Backup /</text>
+  <text x="223.70" y="57.85" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.25" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">  Peer-Auth Restore</text>
+  <line x1="148.50" y1="73.50" x2="148.50" y2="80.50" stroke="#334155" stroke-width="0.50" stroke-linecap="round"/>
+  <polygon points="148.50,82.00 147.10,79.80 149.90,79.80" fill="#334155"/>
+  <text x="151.30" y="75.80" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="700" fill="#141923" text-anchor="start" dominant-baseline="central">GEM3 GbE [REQ-18]  (QEMU TAP / Slirp &lt;-&gt; Board RJ45 | No Ext Console/USB)</text>
+  <text x="151.30" y="79.40" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="700" fill="#141923" text-anchor="start" dominant-baseline="central">Mutual Auth TLS 1.3 (SecP384r1MLKEM1024 [0x11ED] + ECDSA P-384 Certs) [REQ-19]</text>
+  <rect x="6.00" y="82.00" width="285.00" height="111.00" rx="2.20" ry="2.20" fill="#fcfdff" stroke="#334155" stroke-width="0.55"/>
+  <text x="148.50" y="85.40" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.46" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">AMD ZYNQ ULTRASCALE+ MPSoC   (QEMU ZCU106 -&gt; Hardware ZCU106  |  No Ext Console / USB)</text>
+  <rect x="9.00" y="88.50" width="279.00" height="35.00" rx="1.80" ry="1.80" fill="#f8fafc" stroke="#64748b" stroke-width="0.35"/>
+  <text x="148.50" y="91.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">PROCESSING SYSTEM (PS): CORTEX-A53 QUAD-CORE  |  LINUX NON-SECURE (NO AES/eFUSE/PUF/RPU/PCAP DT DRIVERS)</text>
+  <rect x="11.50" y="93.60" width="89.60" height="28.20" rx="1.80" ry="1.80" fill="#ffffff" stroke="#c62828" stroke-width="0.45"/>
+  <rect x="11.75" y="93.85" width="89.10" height="6.00" rx="1.40" ry="1.40" fill="#ffebee" stroke="none"/>
+  <line x1="11.50" y1="99.60" x2="101.10" y2="99.60" stroke="#c62828" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="56.30" y="96.75" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">Network Byte-Relay Endpoints</text>
+  <rect x="12.90" y="101.55" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#c62828" stroke="none"/>
+  <text x="14.90" y="103.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Linux GEM3 TCP/IP Stack [AMD] [REQ-18]</text>
+  <rect x="12.90" y="105.85" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="14.90" y="107.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Raw TLS Socket Relay (No Termination)</text>
+  <rect x="12.90" y="110.15" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="14.90" y="111.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Zero Keys / Zero Parsers / No PL Master</text>
+  <rect x="103.70" y="93.60" width="89.60" height="28.20" rx="1.80" ry="1.80" fill="#ffffff" stroke="#1565c0" stroke-width="0.45"/>
+  <rect x="103.95" y="93.85" width="89.10" height="6.00" rx="1.40" ry="1.40" fill="#e3f2fd" stroke="none"/>
+  <line x1="103.70" y1="99.60" x2="193.30" y2="99.60" stroke="#1565c0" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="148.50" y="96.75" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">Unified IPC Shared-Mem Relay  [Custom/AMD]</text>
+  <rect x="105.10" y="101.55" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#c62828" stroke="none"/>
+  <text x="107.10" y="103.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- libmetal UIO Ring + IPI1 (No remoteproc) [AMD]</text>
+  <rect x="105.10" y="105.85" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="107.10" y="107.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Conn-ID Mux; Zero-Copy 8-16 KiB Slots</text>
+  <rect x="105.10" y="110.15" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="107.10" y="111.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Opaque Ciphertext Ring Only (No 496B Chunks)</text>
+  <rect x="195.90" y="93.60" width="89.60" height="28.20" rx="1.80" ry="1.80" fill="#ffffff" stroke="#1565c0" stroke-width="0.45"/>
+  <rect x="196.15" y="93.85" width="89.10" height="6.00" rx="1.40" ry="1.40" fill="#e3f2fd" stroke="none"/>
+  <line x1="195.90" y1="99.60" x2="285.50" y2="99.60" stroke="#1565c0" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="240.70" y="96.75" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">Ext Backup &amp; Signed Audit Proxy</text>
+  <rect x="197.30" y="101.55" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="199.30" y="103.35" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Signed Audit Syslog-TLS Forwarder [Custom] [REQ-22]</text>
+  <rect x="197.30" y="105.85" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="199.30" y="107.65" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- MBK-Wrapped Backup SD RPC [Custom] [REQ-15]</text>
+  <rect x="197.30" y="110.15" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="199.30" y="111.95" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.14" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Zero Plaintext; No Local Key Store I/O</text>
+  <line x1="56.30" y1="123.50" x2="56.30" y2="127.20" stroke="#334155" stroke-width="0.45" stroke-linecap="round"/>
+  <line x1="56.30" y1="127.20" x2="148.50" y2="127.20" stroke="#334155" stroke-width="0.45" stroke-linecap="round"/>
+  <rect x="80.94" y="125.30" width="42.92" height="3.81" rx="0.80" ry="0.80" fill="#ffffff" stroke="none"/>
+  <text x="102.40" y="127.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.82" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">Zero Direct Key / Crypto Access</text>
+  <line x1="148.50" y1="123.50" x2="148.50" y2="129.50" stroke="#334155" stroke-width="0.50" stroke-linecap="round"/>
+  <polygon points="148.50,131.00 147.10,128.80 149.90,128.80" fill="#334155"/>
+  <text x="151.00" y="127.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.82" font-weight="700" fill="#141923" text-anchor="start" dominant-baseline="central">IPI1 + Unified libmetal UIO Ring (Conn-ID Mux | Opaque Ciphertext)</text>
+  <rect x="9.00" y="131.00" width="279.00" height="31.40" rx="1.80" ry="1.80" fill="#f1f5f9" stroke="#475569" stroke-width="0.45"/>
+  <rect x="9.00" y="131.00" width="279.00" height="5.20" rx="1.40" ry="1.40" fill="#475569" stroke="none"/>
+  <text x="148.50" y="133.60" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#ffffff" text-anchor="middle" dominant-baseline="central">ISOLATION BOUNDARY: PS HARDWARE FIREWALLS  (FSBL / PMUFW pre-A53 Boot | BL31 Relocated to DDR)</text>
+  <text x="12.50" y="139.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">[DDR_XMPU0..5]  Locks R5F 16 MiB DDR (W^X Code, Ciphertext Ring &amp; Enc Blobs ONLY; ZERO Plaintext Keys / TLS Record Buffers): RPU0 Only</text>
+  <text x="12.50" y="145.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">[OCM_XMPU]      Locks 256 KB OCM (Keys, DRBG &amp; TLS Plaintext Buffers) to RPU0 + CSU DMA (DRK Unwrap); BL31 at ZYNQMP_ATF_MEM_BASE</text>
+  <text x="12.50" y="151.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">[LPD_XPPU]      Locks RPU0 Peripherals (QSPI Key-Blob Flash, Battery RTC, IPI1, TTC3, UART1): Allow RPU0 | Block A53; HPM_FPD unmapped</text>
+  <text x="12.50" y="157.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">[PMUFW/XilPM]   Denies APU EEMI Calls for CSU AES/Crypto, eFUSE, PUF, FPGA/PCAP Load &amp; RPU Control/Resets; Protects BBRAM &amp; Lockstep</text>
+  <rect x="9.00" y="164.80" width="156.24" height="26.00" rx="1.80" ry="1.80" fill="#ffffff" stroke="#c62828" stroke-width="0.45"/>
+  <rect x="9.25" y="165.05" width="155.74" height="5.60" rx="1.40" ry="1.40" fill="#ffebee" stroke="none"/>
+  <line x1="9.00" y1="170.40" x2="165.24" y2="170.40" stroke="#c62828" stroke-width="0.25" stroke-linecap="round"/>
+  <text x="87.12" y="167.75" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.10" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">HARDWARE BOOT &amp; ROOT OF TRUST  [REQ-09]</text>
+  <rect x="10.40" y="172.35" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#c62828" stroke="none"/>
+  <text x="12.40" y="174.15" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.96" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- CSU Boot ROM + RSA-4096 FSBL + PMUFW | ML-DSA-87 Sign + A/B FW Rollback</text>
+  <rect x="10.40" y="176.65" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#1565c0" stroke="none"/>
+  <text x="12.40" y="178.45" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.96" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- PL Bitstream Auth/Enc + JTAG Disable | XMPU / OCM_XMPU / XPPU / PMUFW Lock pre-A53 Boot</text>
+  <rect x="10.40" y="180.95" width="1.00" height="3.40" rx="0.30" ry="0.30" fill="#64748b" stroke="none"/>
+  <text x="12.40" y="182.75" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.96" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">- Deferred / Out of Active Scope: [REQ-25..35] (Tamper Mesh, FIPS Lab, HA, Payment/IoT/Blockchain)</text>
+  <line x1="228.62" y1="162.40" x2="228.62" y2="168.70" stroke="#334155" stroke-width="0.55" stroke-linecap="round"/>
+  <polygon points="228.62,170.20 227.22,168.00 230.02,168.00" fill="#334155"/>
+  <text x="231.12" y="166.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.79" font-weight="700" fill="#141923" text-anchor="start" dominant-baseline="central">TLS Ciphertext (R5F Copy-Before-Validate)</text>
+  <rect x="169.24" y="170.20" width="118.76" height="20.60" rx="2.00" ry="2.00" fill="#e3f2fd" stroke="#1565c0" stroke-width="0.50"/>
+  <text x="228.62" y="176.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="3.28" font-weight="700" fill="#1b365d" text-anchor="middle" dominant-baseline="central">CONTINUE ON SHEET 2  -&gt;  CORTEX-R5F0 LOCKSTEP ENCLAVE</text>
+  <text x="228.62" y="181.60" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="middle" dominant-baseline="central">(FSM, Enclave Policy, POST/KAT, TCM/OCM Vault, RPU0 QSPI, Crypto HAL &amp; PL)</text>
+  <text x="228.62" y="186.60" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.72" font-weight="400" fill="#475569" text-anchor="middle" dominant-baseline="central">(A53 cannot read/write enclave DDR/OCM/TCM/QSPI or access PL crypto engines)</text>
+  <rect x="181.17" y="198.90" width="109.83" height="6.60" rx="1.40" ry="1.40" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.30"/>
+  <text x="188.67" y="202.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="700" fill="#475569" text-anchor="middle" dominant-baseline="central">Legend:</text>
+  <rect x="268.68" y="200.55" width="4.60" height="3.30" rx="0.80" ry="0.80" fill="#ffebee" stroke="#c62828" stroke-width="0.40"/>
+  <text x="274.68" y="202.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">AMD/Xilinx</text>
+  <rect x="248.44" y="200.55" width="4.60" height="3.30" rx="0.80" ry="0.80" fill="#e3f2fd" stroke="#1565c0" stroke-width="0.40"/>
+  <text x="254.44" y="202.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">Custom</text>
+  <rect x="230.85" y="200.55" width="4.60" height="3.30" rx="0.80" ry="0.80" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="0.40"/>
+  <text x="236.85" y="202.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">COTS</text>
+  <rect x="196.17" y="200.55" width="4.60" height="3.30" rx="0.80" ry="0.80" fill="#e8f5e9" stroke="#2e7d32" stroke-width="0.40"/>
+  <text x="202.17" y="202.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.86" font-weight="500" fill="#141923" text-anchor="start" dominant-baseline="central">Open Source [OSS]</text>
+  <line x1="91.59" y1="193.00" x2="91.59" y2="196.30" stroke="#64748b" stroke-width="0.45" stroke-linecap="round"/>
+  <polygon points="91.59,197.80 90.19,195.60 92.99,195.60" fill="#64748b"/>
+  <text x="94.09" y="195.40" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.54" font-weight="500" fill="#475569" text-anchor="start" dominant-baseline="central">Encrypted Backup &amp; Signed Audit via A53 Proxy (Zero Plaintext)</text>
+  <rect x="6.00" y="197.80" width="171.17" height="8.80" rx="1.60" ry="1.60" fill="#f8fafc" stroke="#64748b" stroke-width="0.35" stroke-dasharray="1.6 1.2"/>
+  <text x="91.59" y="200.40" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.68" font-weight="700" fill="#141923" text-anchor="middle" dominant-baseline="central">OUTSIDE ATTACHED: SD CARD / HOST BACKUP &amp; SIEM STORE   (No Active Key Blobs; RPU0 Owns QSPI  |  REQ-15, REQ-22)</text>
+  <text x="91.59" y="204.20" font-family="Roboto, Segoe UI, Inter, Arial, sans-serif" font-size="2.50" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">MBK-Wrapped Backup Blobs (M-of-N Shares on SO Smart Cards ONLY)   |   Hash-Chained Signed Audit Checkpoints (ML-DSA-65)</text>
+</svg>
