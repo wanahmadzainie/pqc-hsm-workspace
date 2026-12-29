@@ -1,0 +1,27 @@
+# Optional Yocto builder (created on demand by platform.sh checkout)
+/zynqmp-builder-yocto/
+
+# Track empty artifacts/ directories, ignore all exported outputs
+/artifacts/*
+!/artifacts/.gitkeep
+!/artifacts/sdk/
+/artifacts/sdk/*
+!/artifacts/sdk/.gitkeep
+!/artifacts/qemu/
+/artifacts/qemu/*
+!/artifacts/qemu/.gitkeep
+
+# Local SDK installations and out-of-tree build directories
+/sdk/
+/build/
+/build-*/
+
+# Python & editor/OS noise
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.idea/
