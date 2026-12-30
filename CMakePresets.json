@@ -1,0 +1,95 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "host-debug",
+      "displayName": "Host x86_64 (Debug)",
+      "description": "Native x86_64 build for common, host CLI, and C/C++ unit tests",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "HSM_TARGET_DOMAIN": "HOST"
+      }
+    },
+    {
+      "name": "host-asan",
+      "displayName": "Host x86_64 (ASan + UBSan)",
+      "description": "Native x86_64 build with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "HSM_TARGET_DOMAIN": "HOST",
+        "HSM_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "a53-linux",
+      "displayName": "Cortex-A53 Linux (AArch64 SDK)",
+      "description": "Cross-compile common and apu daemons using A53_SDK_DIR",
+      "generator": "Ninja",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-aarch64.cmake",
+      "binaryDir": "${sourceDir}/build/a53-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "HSM_TARGET_DOMAIN": "APU"
+      }
+    },
+    {
+      "name": "r5-enclave",
+      "displayName": "Cortex-R5F0 FreeRTOS Enclave (ARM EABI SDK)",
+      "description": "Cross-compile common and firmware/rpu using R5_SDK_DIR",
+      "generator": "Ninja",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-armr5.cmake",
+      "binaryDir": "${sourceDir}/build/r5-enclave",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "HSM_TARGET_DOMAIN": "RPU"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug"
+    },
+    {
+      "name": "host-asan",
+      "configurePreset": "host-asan"
+    },
+    {
+      "name": "a53-linux",
+      "configurePreset": "a53-linux"
+    },
+    {
+      "name": "r5-enclave",
+      "configurePreset": "r5-enclave"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "host-asan",
+      "configurePreset": "host-asan",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

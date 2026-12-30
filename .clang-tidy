@@ -1,0 +1,15 @@
+---
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-*,
+  -cert-err58-cpp,
+  clang-analyzer-*,
+  misc-*,
+  -misc-include-cleaner,
+  performance-*
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|/)(include|common|firmware|apu|host)/'
+FormatStyle: file
+...

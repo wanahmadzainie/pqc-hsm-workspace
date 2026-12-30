@@ -8,8 +8,27 @@ The Yocto / AMD EDF (`rel-v2026.1`) BSP and multi-arch QEMU builder lives in the
 
 ```text
 pqc-hsm-workspace/
-├── .gitignore                    # Ignores /zynqmp-builder-yocto/ and exported /artifacts/ outputs
-├── README.md                     # Quickstart: layout, platform.sh stages, SDK install, QEMU
+├── .clang-format                 # C/C++ formatting rules (LLVM-based, 4-space, 100-col)
+├── .clang-tidy                   # Static analysis checks (bugprone, cert, clang-analyzer, misc, perf)
+├── .editorconfig                 # Cross-OS editor settings (UTF-8, LF, indentation)
+├── .gitattributes                # Enforces LF on source/scripts/hooks/configs across OSes
+├── .githooks/                    # Shared pre-commit & commit-msg policy/DCO hooks
+├── .gitignore                    # Ignores /build/, /out/, /zynqmp-builder-yocto/, exported /artifacts/
+├── CMakeLists.txt                # Multi-domain root CMake build (HOST, APU, RPU)
+├── CMakePresets.json             # 4 presets (host-debug, host-asan, a53-linux, r5-enclave) + ctest
+├── CONTRIBUTING.md               # Security, ABI, language, mixed-OS, hooks, and CI gate rules
+├── README.md                     # Quickstart: layout, CMake presets, SDKs, platform.sh, QEMU
+├── include/hsm/                  # Frozen C11/C++-safe ABI headers (zero OS/libc deps)
+├── cmake/                        # hardening.cmake (-fanalyzer, ASan/UBSan), A53/R5 toolchains
+├── common/                       # C11 static library (hsm_common): ABI version, ct_mem, ring
+├── firmware/rpu/                 # Lockstep Cortex-R5F0 FreeRTOS enclave (C11)
+├── apu/                          # Cortex-A53 Linux daemons (C++20 linking hsm_common)
+├── host/                         # Host x86_64 CLI/libraries (C++20 linking hsm_common)
+├── tests/                        # Host C11 & C++ ABI layout unit tests (+ kat/integration/negative)
+├── ci/
+│   ├── check_policy.sh           # LF, SPDX, naming, header guards, unsafe API & R5F0 zero-heap gate
+│   ├── check_lint.sh             # clang-format and clang-tidy runner (optional offline skip)
+│   └── run_ci.sh                 # Full policy + 4-preset build + debug/ASan ctest + lint gate
 ├── docs/
 │   └── .gitkeep                  # Architecture, SADS, ICDs, roadmap, and reference docs
 ├── scripts/
@@ -26,6 +45,8 @@ pqc-hsm-workspace/
         ├── images/               # [GITIGNORED] Boot, kernel, DTB, PMU FW, rootfs, qemuboot.conf, R5 ELF
         └── scripts/              # [GITIGNORED] run-qemu.sh, verify-qemu.py
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for security/enclave rules, ABI discipline, formatting, and commit sign-off requirements.
 
 ## Prerequisites
 
@@ -88,29 +109,67 @@ Or run the full pipeline in one command:
 | `SDK_INSTALL_DIR` | `./sdk` | Target directory for `platform.sh install-sdks` |
 | `HSM_R5_EARLY_BOOT` | `1` (upstream default) | `1`: R5F0 booted early from signed `boot.bin`; `0`: dynamic `remoteproc0` |
 
-## SDK Installation & Usage
+## SDK Installation & Multi-Arch CMake Builds (QEMU Rapid Prototyping)
 
-Install both exported SDK installers into `./sdk/{linux,freertos-r5}` (gitignored):
-
-```bash
-./scripts/platform.sh install-sdks
-# or specify a custom destination:
-./scripts/platform.sh install-sdks /opt/pqc-hsm-sdk
-```
-
-Source the installed environment before cross-compiling:
+Install the exported Yocto SDK installers from `artifacts/sdk/` into `$HOME/.local/pqc-hsm-sdk/{a53,r5}`:
 
 ```bash
-# Cortex-A53 Linux (aarch64-poky-linux)
-source ./sdk/linux/environment-setup-cortexa72-cortexa53-poky-linux
-cmake -S path/to/linux-app -B build-linux -G Ninja
-cmake --build build-linux
-
-# Cortex-R5F0 FreeRTOS (arm-xilinx-eabi, 256 KiB lockstep TCM + rproc0 DDR)
-source ./sdk/freertos-r5/environment-setup-cortexr5-vfpv3d16-xilinx-eabi
-cmake -S path/to/r5-app -B build-r5 -G Ninja
-cmake --build build-r5
+mkdir -p "$HOME/.local/pqc-hsm-sdk/a53" "$HOME/.local/pqc-hsm-sdk/r5"
+./artifacts/sdk/zcu106-hsm-glibc-x86_64-*-toolchain-*.sh -y -d "$HOME/.local/pqc-hsm-sdk/a53"
+./artifacts/sdk/zcu106-hsm-r5-freertos-x86_64-toolchain-*.sh -y -d "$HOME/.local/pqc-hsm-sdk/r5"
 ```
+
+Enable shared Git hooks once per clone (enforces CRLF, SPDX, naming, header guards, no-heap R5F0 rules, subsystem commit prefixes, and DCO `Signed-off-by:`):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Run the full policy, 4-preset build (`host-debug`, `host-asan`, `a53-linux`, `r5-enclave`), Host debug + ASan/UBSan `ctest`, R5F0 zero-heap ELF check, and lint gate via `./ci/run_ci.sh`:
+
+```bash
+./ci/run_ci.sh
+# Or run individual gates:
+./ci/check_policy.sh
+./ci/check_lint.sh
+```
+
+Or invoke individual CMake presets directly:
+
+```bash
+export A53_SDK_DIR="$HOME/.local/pqc-hsm-sdk/a53"
+export R5_SDK_DIR="$HOME/.local/pqc-hsm-sdk/r5"
+
+# 1. Host x86_64 (common, host, C11 & C++ ABI unit tests)
+cmake --preset host-debug
+cmake --build --preset host-debug
+ctest --preset host-debug --output-on-failure
+
+# 2. Host x86_64 with ASan + UBSan
+cmake --preset host-asan
+cmake --build --preset host-asan
+ctest --preset host-asan --output-on-failure
+
+# 3. Cortex-A53 Linux (common, apu)
+cmake --preset a53-linux
+cmake --build --preset a53-linux
+
+# 4. Cortex-R5F0 FreeRTOS enclave (common, firmware/rpu)
+cmake --preset r5-enclave
+cmake --build --preset r5-enclave
+```
+
+> **SDK-Bundled Build Tools:** `./ci/run_ci.sh` automatically uses the Yocto SDK's bundled `cmake` (`3.28.3`), `ctest`, and `ninja` (`1.11.1`) without sourcing `environment-setup-*` (so cross-compile variables never leak across presets). On hosts without CMake >= 3.25 or Ninja installed, invoke the SDK's `cmake`/`ctest` directly for manual preset commands:
+> ```bash
+> SDK_BIN="$A53_SDK_DIR/sysroots/x86_64-pokysdk-linux/usr/bin"
+> PATH="$PATH:$SDK_BIN" "$SDK_BIN/cmake" --preset host-debug -DCMAKE_MAKE_PROGRAM="$SDK_BIN/ninja"
+> PATH="$PATH:$SDK_BIN" "$SDK_BIN/cmake" --build --preset host-debug
+> PATH="$PATH:$SDK_BIN" "$SDK_BIN/ctest" --preset host-debug --output-on-failure
+> ```
+
+### Mixed-OS Development (Linux, Windows, macOS)
+
+Source editing works natively on **Linux, Windows, and macOS** (`.gitattributes` enforces LF line endings and `.editorconfig` / `.clang-format` standardize formatting). However, the exported Yocto SDK installers (`artifacts/sdk/*.sh`) and multi-arch QEMU runtime are **Linux `x86_64`** binaries — Windows and macOS developers should run the `a53-linux`, `r5-enclave`, and `./ci/run_ci.sh` build gates inside **Docker** or **WSL 2 (Ubuntu 24.04)**. See [CONTRIBUTING.md](CONTRIBUTING.md) for cross-OS filename/include-case rules and commit workflow.
 
 ## Multi-Arch QEMU & Automated Verification
 

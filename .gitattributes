@@ -1,0 +1,45 @@
+# Enforce LF line endings across Linux, Windows, and macOS checkouts
+* text=auto eol=lf
+
+# Source, headers, assembly, linker scripts, build files, scripts, and configs
+*.c text eol=lf
+*.h text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.S text eol=lf
+*.s text eol=lf
+*.ld text eol=lf
+*.ld.in text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+.editorconfig text eol=lf
+.clang-format text eol=lf
+.clang-tidy text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.githooks/* text eol=lf
+
+# Binary artifacts and documents
+*.bin binary
+*.elf binary
+*.a binary
+*.o binary
+*.so binary
+*.wic binary
+*.ub binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.xz binary

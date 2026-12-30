@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-Proprietary
+# Commit-msg hook: enforce subsystem prefix and DCO Signed-off-by trailer.
+
+set -euo pipefail
+
+HOOK_NAME="commit-msg"
+
+if [[ $# -lt 1 || ! -f "$1" ]]; then
+    printf '[%s] ERROR: Commit message file path required.\n' "${HOOK_NAME}" >&2
+    exit 1
+fi
+
+MSG_FILE="$1"
+
+# Strip comment lines and extract first non-empty subject line (no pipe to avoid SIGPIPE)
+SUBJECT="$(sed -n '/^[[:space:]]*#/d; /[^[:space:]]/{p;q;}' "${MSG_FILE}")"
+
+if [[ -z "${SUBJECT}" ]]; then
+    printf '[%s] FAIL: Empty commit message.\n' "${HOOK_NAME}" >&2
+    exit 1
+fi
+
+# Allow Merge and Revert commits without subsystem prefix
+PREFIX_RE='^(abi|rpu|apu|host|common|tests|build|ci|docs|scripts|platform): [^[:space:]].*$'
+if [[ ! "${SUBJECT}" =~ ^(Merge|Revert)[[:space:]] ]]; then
+    if [[ ! "${SUBJECT}" =~ ${PREFIX_RE} ]]; then
+        printf '[%s] FAIL: Commit subject must start with a valid subsystem prefix:\n' "${HOOK_NAME}" >&2
+        printf '  <abi|rpu|apu|host|common|tests|build|ci|docs|scripts|platform>: <summary>\n' >&2
+        printf '  Got: %s\n' "${SUBJECT}" >&2
+        exit 1
+    fi
+fi
+
+# Require Developer Certificate of Origin trailer (git commit -s)
+if ! grep -qE '^Signed-off-by:[[:space:]]+[^[:space:]].+[[:space:]]+<[^[:space:]@]+@[^[:space:]@]+>$' < <(grep -v '^[[:space:]]*#' "${MSG_FILE}"); then
+    printf '[%s] FAIL: Missing DCO trailer. Re-run with "git commit -s" to add:\n' "${HOOK_NAME}" >&2
+    printf '  Signed-off-by: Your Name <you@example.com>\n' >&2
+    exit 1
+fi

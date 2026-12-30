@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-Proprietary
+# Pre-commit hook: validate staged files against HSM style, header, safety, and enclave rules.
+
+set -euo pipefail
+
+HOOK_NAME="pre-commit"
+FAILURES=0
+
+fail() {
+    printf '[%s] FAIL: %s\n' "${HOOK_NAME}" "$*" >&2
+    FAILURES=$((FAILURES + 1))
+}
+
+BANNED_RE='(^|[^[:alnum:]_])(strcpy|strcat|sprintf|vsprintf|gets)[[:space:]]*\('
+HEAP_CALL_RE='(^|[^[:alnum:]_])(malloc|calloc|realloc|free)[[:space:]]*\('
+
+STAGED_FILES=()
+while IFS= read -r -d '' f; do
+    STAGED_FILES+=("${f}")
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+if [[ ${#STAGED_FILES[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+STAGED_CPP_FILES=()
+
+for f in "${STAGED_FILES[@]}"; do
+    base="$(basename "${f}")"
+
+    # 1. CRLF check on non-binary text/source/config/script/hook files
+    case "${f}" in
+        *.bin|*.elf|*.a|*.o|*.so|*.wic|*.ub|*.pdf|*.docx|*.pptx|*.xlsx|*.png|*.jpg|*.zip|*.tar|*.gz|*.xz)
+            ;;
+        *)
+            if LC_ALL=C grep -q $'\r' < <(git show ":${f}"); then
+                fail "CRLF line ending in staged file: ${f}"
+            fi
+            ;;
+    esac
+
+    # 2. Strict lowercase_snake_case filenames under source directories
+    case "${f}" in
+        include/*|common/*|firmware/*|apu/*|host/*|tests/*)
+            if [[ "${base}" != "CMakeLists.txt" && "${base}" != ".gitkeep" ]]; then
+                if [[ ! "${base}" =~ ^[a-z0-9_]+(\.[a-z0-9_]+)*$ ]]; then
+                    fail "Filename is not strict lowercase_snake_case: ${f}"
+                fi
+            fi
+            ;;
+    esac
+
+    # 3. C/C++ SPDX header, banned unsafe C APIs, and clang-format collection
+    case "${f}" in
+        *.c|*.h|*.cpp|*.hpp)
+            if ! grep -q 'SPDX-License-Identifier:' < <(git show ":${f}" | sed -n '1,5p'); then
+                fail "Missing SPDX-License-Identifier in first 5 lines: ${f}"
+            fi
+            if git show ":${f}" | grep -nE "${BANNED_RE}" >/dev/null 2>&1; then
+                fail "Banned unsafe C API (strcpy/strcat/sprintf/vsprintf/gets) in: ${f}"
+            fi
+            STAGED_CPP_FILES+=("${f}")
+            ;;
+        CMakeLists.txt|*/CMakeLists.txt|*.cmake|ci/*.sh|.githooks/*)
+            if ! grep -q 'SPDX-License-Identifier:' < <(git show ":${f}" | sed -n '1,5p'); then
+                fail "Missing SPDX-License-Identifier in first 5 lines: ${f}"
+            fi
+            ;;
+    esac
+
+    # 4. Header guard and extern "C" hygiene
+    case "${f}" in
+        include/*.h|common/*.h|firmware/*.h|apu/*.h|host/*.h)
+            guard="$(sed -nE 's/^[[:space:]]*#ifndef[[:space:]]+(HSM_[A-Z0-9_]+_H)[[:space:]]*$/\1/p; T; q' < <(git show ":${f}"))"
+            if [[ -z "${guard}" ]]; then
+                fail "Missing '#ifndef HSM_*_H' include guard: ${f}"
+            elif ! grep -qE "^[[:space:]]*#define[[:space:]]+${guard}([[:space:]]|\$)" < <(git show ":${f}"); then
+                fail "Mismatched '#define ${guard}' include guard: ${f}"
+            fi
+            ;;
+    esac
+
+    case "${f}" in
+        include/hsm/*.h)
+            if ! grep -q '#ifdef __cplusplus' < <(git show ":${f}") || ! grep -q 'extern "C"' < <(git show ":${f}"); then
+                fail "ABI header missing '#ifdef __cplusplus' / 'extern \"C\"' guard: ${f}"
+            fi
+            ;;
+    esac
+
+    # 5. R5F0 enclave rules (firmware/rpu/)
+    case "${f}" in
+        firmware/rpu/*.cpp|firmware/rpu/*.hpp|firmware/rpu/*.cc)
+            fail "C++ file forbidden in R5F0 enclave (firmware/rpu/): ${f}"
+            ;;
+        firmware/rpu/*.c|firmware/rpu/*.h)
+            if git show ":${f}" | grep -nE "${HEAP_CALL_RE}" >/dev/null 2>&1; then
+                fail "Dynamic heap call (malloc/calloc/realloc/free) forbidden in firmware/rpu/: ${f}"
+            fi
+            ;;
+    esac
+done
+
+# 6. clang-format check against staged index blobs if clang-format is installed
+if [[ ${#STAGED_CPP_FILES[@]} -gt 0 ]] && command -v clang-format >/dev/null 2>&1; then
+    for f in "${STAGED_CPP_FILES[@]}"; do
+        if ! diff -u <(git show ":${f}") <(git show ":${f}" | clang-format --assume-filename="${f}") >/dev/null; then
+            fail "Staged file fails clang-format check: ${f}"
+        fi
+    done
+fi
+
+if [[ "${FAILURES}" -gt 0 ]]; then
+    printf '[%s] Blocked commit due to %d policy violation(s).\n' "${HOOK_NAME}" "${FAILURES}" >&2
+    exit 1
+fi
